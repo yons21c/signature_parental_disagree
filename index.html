@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>보호자 비동의서</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a2e;
+    --paper: #faf8f3;
+    --accent: #8b1a1a;
+    --line: #c8b89a;
+    --muted: #6b6355;
+    --seal: #c0392b;
+  }
+
+  body {
+    background: #e8e4dc;
+    font-family: 'Noto Sans KR', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 40px 20px;
+    color: var(--ink);
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .page-header .org-name {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 13px;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .page-header .guide {
+    font-size: 12px;
+    color: var(--muted);
+    background: #fff8;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 16px;
+    display: inline-block;
+    margin-top: 6px;
+  }
+
+  /* ── 문서 카드 ── */
+  .doc-card {
+    background: var(--paper);
+    width: 100%;
+    max-width: 680px;
+    border-radius: 2px;
+    box-shadow: 0 4px 32px #0002, 0 1px 4px #0001;
+    padding: 56px 60px 48px;
+    position: relative;
+    border-top: 4px solid var(--accent);
+  }
+
+  .doc-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 27px,
+      #d4c9b01a 27px,
+      #d4c9b01a 28px
+    );
+    pointer-events: none;
+    border-radius: 2px;
+  }
+
+  /* ── 문서 제목 ── */
+  .doc-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 26px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.25em;
+    color: var(--ink);
+    margin-bottom: 8px;
+    position: relative;
+  }
+
+  .doc-title::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 2px;
+    background: var(--accent);
+    margin: 12px auto 0;
+  }
+
+  /* ── 본문 ── */
+  .doc-body {
+    margin: 36px 0 28px;
+    line-height: 2.1;
+    font-size: 15.5px;
+    color: var(--ink);
+    font-family: 'Noto Serif KR', serif;
+    font-weight: 400;
+    text-align: center;
+    position: relative;
+  }
+
+  .doc-body .highlight {
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* ── 날짜 섹션 ── */
+  .date-section {
+    text-align: center;
+    font-family: 'Noto Serif KR', serif;
+    font-size: 15px;
+    color: var(--ink);
+    margin: 32px 0 28px;
+    position: relative;
+  }
+
+  .date-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .date-input-inline {
+    border: none;
+    border-bottom: 1.5px solid var(--ink);
+    background: transparent;
+    font-family: 'Noto Serif KR', serif;
+    font-size: 15px;
+    color: var(--ink);
+    text-align: center;
+    outline: none;
+    padding: 2px 4px;
+  }
+
+  .date-input-inline::placeholder { color: var(--line); }
+  .date-input-inline.year  { width: 60px; }
+  .date-input-inline.month { width: 36px; }
+  .date-input-inline.day   { width: 36px; }
+
+  /* ── 서명 섹션 ── */
+  .sign-section {
+    position: relative;
+    margin-top: 12px;
+  }
+
+  .sign-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .sign-label {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 15px;
+    white-space: nowrap;
+    padding-top: 10px;
+    min-width: 100px;
+    color: var(--ink);
+  }
+
+  .sign-inputs {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .field-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .field-label {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    width: 70px;
+  }
+
+  .field-input {
+    flex: 1;
+    border: none;
+    border-bottom: 1.5px solid var(--line);
+    background: transparent;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    padding: 4px 2px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field-input:focus { border-bottom-color: var(--accent); }
+  .field-input::placeholder { color: var(--line); }
+
+  /* ── 서명 패드 ── */
+  .signature-wrap {
+    flex: 1;
+  }
+
+  .sig-label-top {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .sig-box {
+    border: 1.5px solid var(--line);
+    border-radius: 4px;
+    background: #fff;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sig-box canvas {
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+    width: 100%;
+    height: 120px;
+  }
+
+  .sig-hint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 12px;
+    color: #ccc;
+    pointer-events: none;
+    font-family: 'Noto Sans KR', sans-serif;
+    white-space: nowrap;
+  }
+
+  .sig-clear {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    font-size: 11px;
+    color: var(--muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 3px;
+    transition: background 0.15s;
+    z-index: 2;
+  }
+
+  .sig-clear:hover { background: #f0ebe0; color: var(--accent); }
+
+  /* ── 제출 / PDF 버튼 ── */
+  .actions {
+    margin-top: 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn-submit {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 14px 48px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    box-shadow: 0 2px 8px #8b1a1a33;
+  }
+
+  .btn-submit:hover { background: #6e1515; transform: translateY(-1px); }
+  .btn-submit:active { transform: translateY(0); }
+
+  .btn-hint { font-size: 11px; color: var(--muted); }
+
+  /* ── 완료 화면 ── */
+  #done-screen {
+    display: none;
+    text-align: center;
+    padding: 16px 0 40px;
+  }
+
+  #capture-area {
+    background: var(--paper);
+    padding: 40px 32px 32px;
+    border-top: 4px solid var(--accent);
+    text-align: left;
+    margin-bottom: 8px;
+  }
+
+  #done-screen .done-icon { font-size: 48px; margin-bottom: 16px; }
+  #done-screen .done-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  #done-screen .done-sub { font-size: 13px; color: var(--muted); line-height: 1.8; }
+
+  .btn-pdf {
+    margin-top: 24px;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    padding: 12px 36px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.2s;
+    box-shadow: 0 2px 8px #0003;
+  }
+  .btn-pdf:hover { background: #333; }
+
+  /* ── PDF용 숨김 렌더링 레이어 ── */
+  #pdf-render {
+    position: fixed;
+    top: -9999px;
+    left: 0;
+    width: 680px;
+    background: var(--paper);
+    padding: 56px 60px 48px;
+    border-top: 4px solid var(--accent);
+    font-family: 'Noto Serif KR', serif;
+    color: var(--ink);
+  }
+
+  #pdf-render .pr-title {
+    font-size: 26px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.25em;
+    margin-bottom: 8px;
+  }
+
+  #pdf-render .pr-line {
+    width: 60px;
+    height: 2px;
+    background: var(--accent);
+    margin: 0 auto 36px;
+  }
+
+  #pdf-render .pr-body {
+    line-height: 2.1;
+    font-size: 15.5px;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  #pdf-render .pr-date {
+    text-align: center;
+    font-size: 15px;
+    margin-bottom: 28px;
+  }
+
+  #pdf-render .pr-sign-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  #pdf-render .pr-sign-label {
+    font-size: 15px;
+    white-space: nowrap;
+    padding-top: 10px;
+    min-width: 100px;
+  }
+
+  #pdf-render .pr-fields {
+    flex: 1;
+  }
+
+  #pdf-render .pr-field {
+    font-size: 14px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 8px;
+  }
+
+  #pdf-render .pr-sig-label { font-size: 11px; color: var(--muted); margin-top: 8px; margin-bottom: 4px; }
+  #pdf-render img { border: 1px solid var(--line); border-radius: 4px; display: block; }
+
+  @media (max-width: 600px) {
+    .doc-card { padding: 36px 24px 32px; }
+    .sign-row { flex-direction: column; }
+    .sign-label { padding-top: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="org-name">수원시정신건강복지센터</div>
+  <div class="guide">📋 아래 양식을 작성하시고 서명 후 <strong>제출</strong>을 눌러주세요.</div>
+</div>
+
+<div class="doc-card" id="form-card">
+
+  <!-- 제목 -->
+  <div class="doc-title">보 호 자 비 동 의 서</div>
+
+  <!-- 본문 -->
+  <div class="doc-body">
+    본인은 학생의 보호자로서<br>
+    <span class="highlight">수원시정신건강복지센터</span>의<br>
+    심층평가와 상담 서비스에<br>
+    <strong>동의하지 않습니다.</strong>
+  </div>
+
+  <!-- 날짜 -->
+  <div class="date-section">
+    <div class="date-row">
+      <input class="date-input-inline year" id="year" type="text" maxlength="4" placeholder="2026">
+      <span>년</span>
+      <input class="date-input-inline month" id="month" type="text" maxlength="2" placeholder="__">
+      <span>월</span>
+      <input class="date-input-inline day" id="day" type="text" maxlength="2" placeholder="__">
+      <span>일</span>
+    </div>
+  </div>
+
+  <!-- 보호자 서명 영역 -->
+  <div class="sign-section">
+    <div class="sign-row">
+      <div class="sign-label">보호자</div>
+      <div class="sign-inputs">
+        <div class="field-row">
+          <span class="field-label">학생 이름</span>
+          <input class="field-input" id="student-name" type="text" placeholder="학생 성함">
+        </div>
+        <div class="field-row">
+          <span class="field-label">보호자 이름</span>
+          <input class="field-input" id="name" type="text" placeholder="보호자 성함">
+        </div>
+        <div class="field-row">
+          <span class="field-label">학생과의 관계</span>
+          <input class="field-input" id="relation" type="text" placeholder="예) 어머니, 아버지">
+        </div>
+      </div>
+    </div>
+
+    <!-- 서명 패드 -->
+    <div class="sign-row" style="margin-top:4px;">
+      <div class="sign-label" style="padding-top:0;">서명</div>
+      <div class="signature-wrap">
+        <div class="sig-label-top">아래 칸에 서명해 주세요 (마우스 또는 손가락)</div>
+        <div class="sig-box" id="sig-box">
+          <span class="sig-hint" id="sig-hint">여기에 서명하세요</span>
+          <canvas id="sig-canvas"></canvas>
+          <button class="sig-clear" onclick="clearSig()">✕ 지우기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 제출 -->
+  <div class="actions">
+    <button class="btn-submit" onclick="submitForm()">제출하기</button>
+    <span class="btn-hint">제출 후 PDF를 저장하실 수 있습니다</span>
+  </div>
+
+  <!-- 완료 -->
+  <div id="done-screen">
+
+    <!-- ✅ 캡처될 전체 문서 영역 -->
+    <div id="capture-area">
+
+      <!-- 기관명 -->
+      <div style="text-align:center;font-family:'Noto Sans KR',sans-serif;font-size:12px;letter-spacing:0.25em;color:#6b6355;margin-bottom:20px;">
+        수원시정신건강복지센터
+      </div>
+
+      <!-- 제목 -->
+      <div style="font-family:'Noto Serif KR',serif;font-size:24px;font-weight:700;text-align:center;letter-spacing:0.25em;color:#1a1a2e;margin-bottom:10px;">
+        보 호 자 비 동 의 서
+      </div>
+      <div style="width:60px;height:2px;background:#8b1a1a;margin:0 auto 36px;"></div>
+
+      <!-- 본문 -->
+      <div style="font-family:'Noto Serif KR',serif;font-size:15px;line-height:2.2;text-align:center;color:#1a1a2e;margin-bottom:36px;">
+        본인은 학생의 보호자로서<br>
+        <span style="font-weight:600;color:#8b1a1a;">수원시정신건강복지센터</span>의<br>
+        심층평가와 상담 서비스에<br>
+        <strong>동의하지 않습니다.</strong>
+      </div>
+
+      <!-- 날짜 -->
+      <div style="text-align:center;font-family:'Noto Serif KR',serif;font-size:15px;color:#1a1a2e;margin-bottom:32px;">
+        <span id="cap-date"></span>
+      </div>
+
+      <!-- 구분선 -->
+      <div style="border-top:1px solid #c8b89a;margin-bottom:24px;"></div>
+
+      <!-- 입력 정보 -->
+      <div style="font-family:'Noto Sans KR',sans-serif;font-size:14px;color:#1a1a2e;line-height:2;">
+        <div style="display:flex;gap:12px;padding:6px 0;border-bottom:1px solid #e8e0d0;">
+          <span style="color:#6b6355;min-width:110px;">학생 이름</span>
+          <span id="cap-student" style="font-weight:500;"></span>
+        </div>
+        <div style="display:flex;gap:12px;padding:6px 0;border-bottom:1px solid #e8e0d0;">
+          <span style="color:#6b6355;min-width:110px;">보호자 이름</span>
+          <span id="cap-name" style="font-weight:500;"></span>
+        </div>
+        <div style="display:flex;gap:12px;padding:6px 0;border-bottom:1px solid #e8e0d0;">
+          <span style="color:#6b6355;min-width:110px;">학생과의 관계</span>
+          <span id="cap-relation" style="font-weight:500;"></span>
+        </div>
+      </div>
+
+      <!-- 서명 -->
+      <div style="margin-top:24px;">
+        <div style="font-family:'Noto Sans KR',sans-serif;font-size:12px;color:#6b6355;margin-bottom:6px;">보호자 서명</div>
+        <img id="cap-sig" src="" style="border:1.5px solid #c8b89a;border-radius:4px;display:block;width:100%;max-width:400px;height:auto;">
+      </div>
+
+    </div>
+    <!-- /capture-area -->
+
+    <div class="done-icon" style="margin-top:28px;">✅</div>
+    <div class="done-title">제출이 완료되었습니다</div>
+    <div class="done-sub">
+      아래 버튼을 눌러 이미지를 저장하고<br>
+      담당 선생님께 전달해 주세요.
+    </div>
+    <button class="btn-pdf" onclick="downloadPNG()">🖼️ 이미지(PNG)로 저장하기</button>
+  </div>
+
+</div>
+
+<script>
+// ── 날짜 자동 채우기 ──
+const today = new Date();
+document.getElementById('year').value  = today.getFullYear();
+document.getElementById('month').value = String(today.getMonth() + 1).padStart(2, '0');
+document.getElementById('day').value   = String(today.getDate()).padStart(2, '0');
+
+// ── 서명 패드 ──
+const canvas = document.getElementById('sig-canvas');
+const ctx    = canvas.getContext('2d');
+const hint   = document.getElementById('sig-hint');
+let drawing  = false;
+let hasSig   = false;
+
+function resizeCanvas() {
+  const box  = document.getElementById('sig-box');
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width  = box.clientWidth  * ratio;
+  canvas.height = 120 * ratio;
+  canvas.style.height = '120px';
+  ctx.scale(ratio, ratio);
+  ctx.strokeStyle = '#1a1a2e';
+  ctx.lineWidth   = 2;
+  ctx.lineCap     = 'round';
+  ctx.lineJoin    = 'round';
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function getPos(e) {
+  const r = canvas.getBoundingClientRect();
+  const src = e.touches ? e.touches[0] : e;
+  return { x: src.clientX - r.left, y: src.clientY - r.top };
+}
+
+canvas.addEventListener('mousedown',  e => { drawing = true; ctx.beginPath(); const p = getPos(e); ctx.moveTo(p.x, p.y); });
+canvas.addEventListener('mousemove',  e => { if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); markSig(); });
+canvas.addEventListener('mouseup',    () => drawing = false);
+canvas.addEventListener('mouseleave', () => drawing = false);
+canvas.addEventListener('touchstart', e => { e.preventDefault(); drawing = true; ctx.beginPath(); const p = getPos(e); ctx.moveTo(p.x, p.y); }, {passive:false});
+canvas.addEventListener('touchmove',  e => { e.preventDefault(); if (!drawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); markSig(); }, {passive:false});
+canvas.addEventListener('touchend',   () => drawing = false);
+
+function markSig() { if (!hasSig) { hasSig = true; hint.style.display = 'none'; } }
+function clearSig() { ctx.clearRect(0, 0, canvas.width, canvas.height); hasSig = false; hint.style.display = 'block'; }
+
+// ── 제출 ──
+function submitForm() {
+  const studentName = document.getElementById('student-name').value.trim();
+  const name        = document.getElementById('name').value.trim();
+  const relation    = document.getElementById('relation').value.trim();
+  const year        = document.getElementById('year').value.trim();
+  const month       = document.getElementById('month').value.trim();
+  const day         = document.getElementById('day').value.trim();
+
+  if (!studentName) { alert('학생 이름을 입력해 주세요.'); return; }
+  if (!name)        { alert('보호자 이름을 입력해 주세요.'); return; }
+  if (!relation)    { alert('학생과의 관계를 입력해 주세요.'); return; }
+  if (!hasSig)      { alert('서명을 해주세요.'); return; }
+
+  // 캡처 영역에 데이터 채우기
+  document.getElementById('cap-date').textContent     = `${year}년 ${month}월 ${day}일`;
+  document.getElementById('cap-student').textContent  = studentName;
+  document.getElementById('cap-name').textContent     = name;
+  document.getElementById('cap-relation').textContent = relation;
+  document.getElementById('cap-sig').src              = canvas.toDataURL('image/png');
+
+  // 폼 숨기고 완료 표시
+  document.querySelectorAll('.doc-body, .date-section, .sign-section, .actions').forEach(el => el.style.display = 'none');
+  document.getElementById('done-screen').style.display = 'block';
+}
+
+// ── 이미지 저장 ──
+async function downloadPNG() {
+  const target = document.getElementById('capture-area');
+
+  const canvas2 = await html2canvas(target, {
+    scale: 3,
+    useCORS: true,
+    backgroundColor: '#faf8f3',
+    logging: false
+  });
+
+  const studentName  = document.getElementById('student-name').value.trim() || '학생';
+  const guardianName = document.getElementById('name').value.trim() || '보호자';
+  const now = new Date();
+  const ts  = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
+
+  const link = document.createElement('a');
+  link.download = `보호자_비동의서_학생_${studentName}_보호자_${guardianName}_${ts}.png`;
+  link.href = canvas2.toDataURL('image/png');
+  link.click();
+}
+</script>
+</body>
+</html>
